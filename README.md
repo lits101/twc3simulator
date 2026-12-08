@@ -1,20 +1,20 @@
 # twc3simulator (Tesla Wall Connector 3 Simulator)
 
-Fakes the API responses of a real Tesla Wall Connector 3, using live current, energy, and network data pulled from a Tasmota smart plug wired into the circuit. It doesn't control anything — it's a read-only stand-in that lets software expecting a "real" TWC3 (like evcc or Home Assistant) work with a Tesla Universal Mobile Connector (or any other dumb charger) instead.
+Fakes the API responses of a real Tesla Wall Connector 3, using live current, energy, and network data pulled from a Tasmota smart plug wired into the circuit. It doesn't control anything. It's a read-only stand-in that lets software expecting a "real" TWC3 (like evcc or Home Assistant) work with a Tesla Universal Mobile Connector (or any other dumb charger) instead.
 
 <img width="836" height="584" alt="UMC" src="https://github.com/user-attachments/assets/33b68e9f-87c4-4ebe-9231-d9f81c4afd02" />
 
 ## Credit
 
-This is a fork of [laenglea/twc3simulator](https://github.com/laenglea/twc3simulator) — all credit for the original idea and implementation goes to [@laenglea](https://github.com/laenglea), who built this after finding evcc had no way to control charging through a Universal Mobile Connector. 
+This is a fork of [laenglea/twc3simulator](https://github.com/laenglea/twc3simulator). All credit for the original idea and implementation goes to [@laenglea](https://github.com/laenglea), who built this after finding evcc had no way to control charging through a Universal Mobile Connector. 
 
 ## What this fork adds
 
 I basically just wanted my UMC to display in Home Assistant. This fork extends laenglea's original idea to work with Home Assistant's Tesla Wall Connector integration, which polls a few endpoints beyond what evcc needs. 
 
-- **`/api/1/version`** — static device identity (firmware/part/serial number), configurable with the `FIRMWARE_VERSION`, `PART_NUMBER` and `SERIAL_NUMBER` environment variables (see Installation). HA's config flow reads these during setup and fails if the endpoint is missing.
-- **`/api/1/lifetime`** — cumulative energy, sourced from the Tasmota device's own running total (`Status 0` → `StatusSNS.ENERGY.Total`), converted from kWh to Wh.
-- **`/api/1/wifi_status`** — Wi-Fi connection details, sourced from the Tasmota device's own network status (`Status 0` → `StatusSTS.Wifi` and `StatusNET`) rather than static placeholders — since the Tasmota is the thing actually connected to your network, its real signal strength, IP, and MAC are more honest than making something up.
+- **`/api/1/version`**: static device identity (firmware/part/serial number), configurable with the `FIRMWARE_VERSION`, `PART_NUMBER` and `SERIAL_NUMBER` environment variables (see Installation). HA's config flow reads these during setup and fails if the endpoint is missing.
+- **`/api/1/lifetime`**: cumulative energy, sourced from the Tasmota device's own running total (`Status 0` → `StatusSNS.ENERGY.Total`), converted from kWh to Wh.
+- **`/api/1/wifi_status`**: Wi-Fi connection details, sourced from the Tasmota device's own network status (`Status 0` → `StatusSTS.Wifi` and `StatusNET`) rather than static placeholders. Since the Tasmota is the thing actually connected to your network, its real signal strength, IP, and MAC are more honest than making something up.
 
 `/lifetime` and `/wifi_status` (like `/vitals`) each make a single `Status 0` call to the Tasmota device per request, rather than several separate commands. `/version` is static and doesn't contact the Tasmota device.
 
@@ -26,7 +26,7 @@ I basically just wanted my UMC to display in Home Assistant. This fork extends l
 
 ## Installation
 
-This fork isn't published as a prebuilt image — build it from source.
+This fork isn't published as a prebuilt image. Build it from source.
 
 Clone it to the machine you want to run it on:
 
@@ -58,12 +58,12 @@ Or build directly from GitHub without a local clone:
           - "80:80"
         restart: unless-stopped
 
-You can also include environment variables for the serial number, part number and firmware version, and these will be passed through to Home Assistant if specified. 
+You can also set the serial number, part number and firmware version. These are cosmetic and are passed through to Home Assistant. In my case, I use a UMC2 and substitute its serial and part number.
 
 ```
 environment:
-  - SERIAL_NUMBER=<your UMC2's actual serial number>
-  - PART_NUMBER=<your UMC2's actual part number>
+  - SERIAL_NUMBER=<serial number to report>
+  - PART_NUMBER=<part number to report>
   - FIRMWARE_VERSION=<firmware version to report>
 ```
 
