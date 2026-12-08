@@ -108,11 +108,11 @@ async def get_vitals():
 
     total_kwh = energy.get("Total", 0)
     if connected and session_start_energy_kwh is None:
-        # Session just started — record the baseline
+        # Session just started: record the baseline
         session_start_energy_kwh = total_kwh
         session_start_time = time.time()
     elif not connected:
-        # Session ended (or never started) — clear the baseline
+        # Session ended (or never started): clear the baseline
         session_start_energy_kwh = None
         session_start_time = None
 
